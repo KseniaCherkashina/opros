@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Опрос о женской дружбе</title>
+<style>
+:root{--bg:#FFF6EE;--ink:#2B2330;--mut:#6B5E66;--acc:#B04A4A;--line:#CDB9AE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:24px;line-height:1.2;margin:0 0 12px}p{margin:0 0 12px}.m{color:var(--mut);font-size:14px}
+.btn{min-height:50px;width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:disabled{background:#E6D8CF;color:var(--mut);cursor:not-allowed}.g{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.o{display:block;width:100%;min-height:52px;margin:0 0 10px;padding:10px 14px;text-align:left;border:1.5px solid #EADBD0;border-radius:14px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.o[aria-pressed=true]{border-color:var(--acc);background:#FBEAEA}
+.bar{height:8px;border-radius:9px;background:#EADBD0;margin:8px 0 18px}.bar i{display:block;height:8px;border-radius:9px;background:var(--acc)}
+.box{background:#fff;border:1px solid #EADBD0;border-radius:16px;padding:16px;margin-bottom:14px}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:#EDE8FA;color:#4E3F96;font-weight:600;font-size:14px;margin-bottom:10px}
+label,.lb{display:block;font-weight:600;margin:14px 0 6px}textarea,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px}.row .btn,.row .o{margin-top:0;margin-bottom:0;text-align:center;min-height:48px}:focus-visible{outline:3px solid #4E3F96;outline-offset:2px}
+</style></head><body><main id="app"></main>
+<script>
+// 1. Вставьте сюда ссылку на веб-приложение Google Apps Script (см. инструкцию). Пока пусто — данные никуда не отправляются.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwl_UVsIvMl4jPkW7OGc9nPL3J2Ht7qg11ejEbNXsk_MjB505fTDPCq7jiMHk6e47fS/exec";
+const VERSION = "v2";
+
+const Q = [
+["Когда у тебя что-то случилось (хорошее или плохое), ты чаще всего…",["Пишешь об этом в общий чат/сторис — пусть узнают все","Рассказываешь паре приятельниц, с которыми весело проводишь время","Звонишь одной-двум близким подругам, которым доверяешь детали","Сначала сама разбираешься в чувствах, а потом делишься с очень узким кругом"]],
+["Идеальное время с подругой — это…",["Активность: шопинг, спорт, мероприятие","Посидеть, поболтать обо всём на свете","Разговор по душам с бокалом чая/вина дома","Комфортное молчание вместе, без необходимости что-то говорить"]],
+["Как часто тебе важно быть на связи с близкими подругами?",["Не обязательно часто — увиделись, и хорошо","Пару раз в неделю списаться — норм","Почти каждый день на связи","Это как продолжение себя — знаешь о её дне, даже если не писали"]],
+["Что для тебя самое ценное в дружбе?",["Общие интересы и весело проводить время","Поддержка в сложных ситуациях","Полное доверие и честность даже в неприятных темах","Ощущение, что тебя видят и принимают целиком, без масок"]],
+["Сколько человек в твоём окружении знают о тебе действительно многое?",["Никто, и меня это устраивает","3–5 человек по чуть-чуть","1–2 человека знают почти всё","Хочу, чтобы был хотя бы один такой человек, но пока его нет"]],
+["Как ты относишься к тому, чтобы делиться уязвимостью (страхами, неуверенностью)?",["Предпочитаю не грузить других своими проблемами","Могу, если чувствую, что человек не осудит","Это важная часть настоящей близости для меня","Мне не хватает человека, с которым можно быть полностью честной"]],
+["Что бы ты хотела получить от нового знакомства среди новых знакомых?",["Компанию для активностей и лёгкого общения","Приятельниц, с которыми можно регулярно видеться","Одну-две близкие подруги для доверительных разговоров","Настоящую эмоциональную близость — «сестру по духу»"]],
+["Когда ты думаешь о своём нынешнем круге общения, ты чувствуешь…",["В целом всё ок, знакомых достаточно","Немного не хватает новых лиц вокруг","Ощутимую нехватку близкого общения","Настоящее одиночество — не с кем поговорить по-настоящему"]],
+["Как быстро ты обычно впускаешь новых людей в близкий круг?",["Легко и быстро — открыта новым людям","Нужно время, но я не закрыта","Долго присматриваюсь, прежде чем довериться","Очень избирательна — близость даётся немногим, но глубоко"]],
+["Если бы ты могла выбрать одну вещь, которой сейчас не хватает в дружеском общении, это…",["Больше компаний и мероприятий","Стабильный круг приятельниц","Человек, с которым можно быть настоящей","Глубокая взаимная эмоциональная связь"]]
+];
+Q[6][0]="Что бы ты хотела получить от нового знакомства?";
+
+const R = [
+[17,"Лёгкость и разнообразие","Тебе сейчас комфортнее с широким кругом приятного общения, без обязательств глубокой близости. Тебе подойдут собеседницы по интересам и совместные активности — необязательно погружаться в откровенные разговоры, чтобы получать удовольствие от общения."],
+[25,"Тёплый постоянный круг","Тебе важно иметь стабильную компанию людей, с которыми приятно и надёжно — не обязательно самая глубокая близость, но искренняя симпатия и регулярный контакт. Тебе подойдёт комьюнити, где можно найти несколько таких приятельниц."],
+[33,"Настоящая близость","Тебе нужна не просто компания, а один-два человека, которым можно доверять по-настоящему. Тебе стоит присмотреться к разделу «Дружба/общение» — там легче найти людей, готовых к глубоким разговорам, а не только к лёгкому нетворкингу."],
+[40,"В поиске глубокой эмоциональной связи","Ты, скорее всего, сейчас особенно остро чувствуешь нехватку по-настоящему близкого человека — того, с кем можно быть собой без масок. Это нормально, особенно после смен в жизни (переезд, декрет, развод). Тебе может быть полезно параллельно разобраться, что стоит за этим чувством нехватки, и что тебе самой важно дать в такую дружбу."]
+];
+
+const FB = [
+{l:"Сколько времени занял тест? Он показался длинным?",t:"sel",o:["нет","немного","да"]},
+{l:"Были ли вопросы непонятные или звучащие странно?",t:"txt"},
+{l:"Были ли вопросы, где ни один вариант не подошёл? Какой вариант вы бы добавили?",t:"txt"},
+{l:"Насколько результат совпал с вашим ощущением? (1 — совсем нет, 5 — полностью) *",t:"scale"},
+{l:"Что в описании результата показалось верным, а что нет?",t:"txt"},
+{l:"Было ли что-то неприятное или тяжёлое в вопросах про одиночество и близость?",t:"txt"},
+{l:"Хотели бы вы, чтобы подруг подбирали по такому результату?",t:"sel",o:["да","нет","не знаю"]}
+];
+
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+const base = { code, version: VERSION, src: params.get("src") || "",
+  device: matchMedia("(max-width:700px)").matches ? "телефон" : "компьютер" };
+const s = { step: "start", i: 0, ans: [], times: [], t0: 0, sum: 0, res: "", scale: 0 };
+let exitSent = false;
+
+function send(p, beacon) {
+  if (!SCRIPT_URL) return;
+  try {
+    const body = JSON.stringify(Object.assign({}, base, p));
+    if (beacon && navigator.sendBeacon) { navigator.sendBeacon(SCRIPT_URL, body); return; }
+    fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }).catch(function () {});
+  } catch (e) {}
+}
+
+function show(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+
+function start() {
+  show('<h1>Тест на близость в дружбе</h1><p class="m">Займёт 2–3 минуты</p>' +
+    '<div class="box"><p>Мы — психологи и проводим небольшое исследование о женской дружбе во взрослом возрасте. Нам важно понять, какая близость в общении нужна людям и чего им не хватает. Для этого мы просим пройти короткий тест (2–3 минуты) и ответить на несколько вопросов о нём. Участие добровольное и анонимное: имя и контакты не нужны. Ответы мы используем для исследования и для разработки проекта о женской дружбе.</p></div>' +
+    '<p><b>Уважаемая подруга!</b></p>' +
+    '<p>Перед тобой небольшой опросник, который поможет понять твои предпочтения и потребности в дружеском общении.</p>' +
+    '<p>Тебе предложено 10 вопросов. В каждом вопросе выбери один вариант ответа, который лучше всего описывает твою ситуацию или ощущения. Не существует «правильных» или «неправильных» ответов — важно только то, что верно для тебя. Отвечай не задумываясь слишком долго: обычно первое побуждение бывает самым точным.</p>' +
+    '<p class="m">Остановиться можно в любой момент.</p><button class="btn" id="go">Начать</button>');
+  document.getElementById("go").onclick = function () { send({ event: "start" }); s.step = "q"; question(0); };
+}
+
+function question(i) {
+  s.i = i; s.t0 = Date.now();
+  const q = Q[i], last = i === Q.length - 1;
+  show('<p class="m">Вопрос ' + (i + 1) + ' из 10</p><div class="bar" role="img" aria-label="Прогресс ' + (i + 1) + ' из 10"><i style="width:' + (i + 1) * 10 + '%"></i></div>' +
+    '<h1 style="font-size:21px">' + q[0] + '</h1>' +
+    q[1].map(function (t, k) { return '<button class="o" data-k="' + k + '" aria-pressed="' + (s.ans[i] === k) + '">' + t + '</button>'; }).join("") +
+    '<div class="row"><button class="btn g" id="back"' + (i === 0 ? " disabled" : "") + '>Назад</button><button class="btn" id="next"' + (s.ans[i] === undefined ? " disabled" : "") + '>' + (last ? "Посмотреть результат" : "Далее") + '</button></div>');
+  app.querySelectorAll(".o").forEach(function (b) {
+    b.onclick = function () {
+      s.ans[i] = +b.dataset.k;
+      app.querySelectorAll(".o").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      document.getElementById("next").disabled = false;
+    };
+  });
+  document.getElementById("back").onclick = function () { lap(); question(i - 1); };
+  document.getElementById("next").onclick = function () { lap(); last ? finish() : question(i + 1); };
+}
+
+function lap() { s.times[s.i] = (s.times[s.i] || 0) + Math.round((Date.now() - s.t0) / 1000); }
+
+function finish() {
+  s.step = "res";
+  s.sum = s.ans.reduce(function (a, v) { return a + v + 1; }, 0);
+  const r = R.find(function (x) { return s.sum <= x[0]; });
+  s.res = r[1];
+  send({ event: "test", answers: s.ans.map(function (v) { return v + 1; }), sum: s.sum, result: s.res, times: s.times });
+  show('<h1>Твой результат</h1><div class="box"><span class="chip">' + r[1] + '</span><p>' + r[2] + '</p>' +
+    (s.sum >= 34 ? '<p class="m">Если чувство одиночества стало тяжёлым и мешает жить, можно обратиться к психологу.</p>' : '') + '</div>' +
+    '<p>Спасибо! Ответь, пожалуйста, ещё на несколько вопросов о самом тесте.</p><button class="btn" id="go">Дальше</button>');
+  document.getElementById("go").onclick = feedback;
+}
+
+function feedback() {
+  s.step = "fb";
+  show('<h1 style="font-size:21px">Несколько вопросов о тесте</h1><p class="m">Ответы необязательные, кроме отмеченного звёздочкой.</p>' +
+    FB.map(function (f, n) {
+      if (f.t === "sel") return '<label for="f' + n + '">' + f.l + '</label><select id="f' + n + '"><option value="">—</option>' + f.o.map(function (o) { return "<option>" + o + "</option>"; }).join("") + "</select>";
+      if (f.t === "txt") return '<label for="f' + n + '">' + f.l + '</label><textarea id="f' + n + '" rows="3"></textarea>';
+      return '<div class="lb" id="sl">' + f.l + '</div><div class="row" role="group" aria-labelledby="sl">' + [1, 2, 3, 4, 5].map(function (v) { return '<button class="o sc" data-v="' + v + '" aria-pressed="false">' + v + "</button>"; }).join("") + "</div>";
+    }).join("") + '<button class="btn" id="done" disabled>Отправить</button>');
+  app.querySelectorAll(".sc").forEach(function (b) {
+    b.onclick = function () {
+      s.scale = +b.dataset.v;
+      app.querySelectorAll(".sc").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      document.getElementById("done").disabled = false;
+    };
+  });
+  document.getElementById("done").onclick = function () {
+    const fb = {};
+    FB.forEach(function (f, n) { fb[n + 1] = f.t === "scale" ? s.scale : document.getElementById("f" + n).value.trim(); });
+    send({ event: "feedback", feedback: fb });
+    end();
+  };
+}
+
+function end() {
+  s.step = "end";
+  show('<h1>Спасибо!</h1><p>Твои ответы помогут нам создать проект для женщин, где можно найти подругу и своё комьюнити. Если хочешь узнать подробнее — напиши нам.</p>' +
+    '<p class="m">Твой код участницы: <b>' + code + '</b>. Если захочешь, чтобы мы удалили твои ответы, сообщи этот код тем, кто прислал ссылку.</p>');
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden" && s.step === "q" && !exitSent) { exitSent = true; send({ event: "exit", lastQ: s.i + 1 }, true); }
+});
+start();
+</script></body></html>
